@@ -1127,8 +1127,9 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
               <input type="tel" id="phone" autocomplete="tel" inputmode="tel">
             </div>
             <div class="field">
-              <label for="address" id="t-address-label">Adresse (optional)</label>
-              <textarea id="address" rows="2" autocomplete="street-address"></textarea>
+              <label for="address" id="t-address-label">Adresse</label>
+              <textarea id="address" rows="2" autocomplete="street-address" aria-describedby="address-error"></textarea>
+              <p class="field-error" id="address-error" hidden></p>
             </div>
             <div class="field">
               <label for="notes" id="t-notes-label">Noch etwas? (optional)</label>
@@ -1627,7 +1628,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       emailHint: { pl: 'Dorthin schicken wir euch Neuigkeiten und Details zur Hochzeit.', sg: 'Dorthin schicken wir dir Neuigkeiten und Details zur Hochzeit.' },
       notesLabel: 'Noch etwas? (optional)',
       phoneLabel: 'Handynummer (optional)',
-      addressLabel: 'Adresse (optional)',
+      addressLabel: 'Adresse',
+      errAddress: { pl: 'Bitte eure Adresse eintragen.', sg: 'Bitte deine Adresse eintragen.' },
       notesPh: 'Allergien, Ernährung, Fragen …',
       declineNotesLabel: { pl: 'Möchtet ihr uns noch etwas sagen? (optional)', sg: 'Möchtest du uns noch etwas sagen? (optional)' },
       declineEmailLabel: 'E-Mail (optional)',
@@ -1777,7 +1779,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       emailHint: { pl: 'Nous vous y enverrons les nouvelles et les détails du mariage.', sg: 'Nous t’y enverrons les nouvelles et les détails du mariage.' },
       notesLabel: `Autre chose${NB}? (facultatif)`,
       phoneLabel: 'Numéro de portable (facultatif)',
-      addressLabel: 'Adresse postale (facultatif)',
+      addressLabel: 'Adresse postale',
+      errAddress: { pl: 'Merci d’indiquer votre adresse.', sg: 'Merci d’indiquer ton adresse.' },
       notesPh: 'Allergies, régime alimentaire, questions…',
       declineNotesLabel: `Un petit mot pour nous${NB}? (facultatif)`,
       declineEmailLabel: 'E-mail (facultatif)',
@@ -1893,7 +1896,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       emailHint: { pl: 'Nou sa anvoy azot bann nouvèl ek bann détay.', sg: 'Nou sa anvoy aou bann nouvèl ek bann détay.' },
       notesLabel: { pl: 'In ot zafèr? (si zot i vé)', sg: 'In ot zafèr? (si ou i vé)' },
       phoneLabel: { pl: 'Numéro portab (si zot i vé)', sg: 'Numéro portab (si ou i vé)' },
-      addressLabel: { pl: 'Ladrès (si zot i vé)', sg: 'Ladrès (si ou i vé)' },
+      addressLabel: 'Ladrès',
+      errAddress: { pl: 'Mét zot ladrès siouplé.', sg: 'Mét out ladrès siouplé.' },
       notesPh: 'Alèrzi, manzé, kestion…',
       declineNotesLabel: { pl: 'In ti mésaz pou nou? (si zot i vé)', sg: 'In ti mésaz pou nou? (si ou i vé)' },
       declineEmailLabel: { pl: 'E-mail (si zot i vé)', sg: 'E-mail (si ou i vé)' },
@@ -2412,6 +2416,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       if (state.guest.rogaton && !state.reg) e['reg-yes'] = 'errReg';
       if (state.guest.familyRoom && !state.room) e['room-yes'] = 'errRoom';
       if (!EMAIL_RE.test(state.email.trim())) e.email = 'errEmail';
+      if (!state.address.trim()) e.address = 'errAddress';
     } else if (state.attend === 'no') {
       const de = state.declineEmail.trim();
       if (de && !EMAIL_RE.test(de)) e['decline-email'] = 'errEmail';
@@ -2423,7 +2428,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     const ids = [];
     for (let i = 0; i < state.adults; i++) ids.push('adult-name-' + i);
     for (let i = 0; i < state.children; i++) ids.push('child-name-' + i, 'child-age-' + i);
-    ids.push('reg-yes', 'room-yes', 'email', 'decline-email');
+    ids.push('reg-yes', 'room-yes', 'email', 'address', 'decline-email');
     return ids;
   }
 
@@ -2495,7 +2500,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
   $('#email').addEventListener('input', e => { state.email = e.target.value; clearError('email'); });
   $('#notes').addEventListener('input', e => { state.notes = e.target.value; });
   $('#phone').addEventListener('input', e => { state.phone = e.target.value; });
-  $('#address').addEventListener('input', e => { state.address = e.target.value; });
+  $('#address').addEventListener('input', e => { state.address = e.target.value; clearError('address'); });
   $('#decline-notes').addEventListener('input', e => { state.declineNotes = e.target.value; });
   $('#decline-email').addEventListener('input', e => { state.declineEmail = e.target.value; clearError('decline-email'); });
 

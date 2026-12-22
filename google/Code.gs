@@ -150,6 +150,8 @@ function doPost(e) {
     notes: clean(data.notes).trim(),
   };
 
+  if (yes && !answer.address) return json({ ok: false, error: 'address' });
+
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
