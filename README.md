@@ -14,10 +14,14 @@ nur die Angaben dieses einen Gastes.
 - `google/Code.gs` – das Skript für die Google-Tabelle: liefert die Gästedaten, speichert Antworten
   und verschickt die Anmeldebestätigung per E-Mail
 
-## Google-Tabelle einrichten
+## Google einrichten
 
-1. Neue Google-Tabelle anlegen, dann **Erweiterungen → Apps Script**, Inhalt von `google/Code.gs` einfügen, speichern.
-2. Tabelle neu laden, Menü **Hochzeit → Einrichten (einmalig)**, Zugriff erlauben.
+1. Auf script.google.com ein **neues Projekt** anlegen, den Inhalt von `google/Code.gs` einfügen und speichern.
+2. Oben die Funktion **setup** wählen und **Ausführen**. Den Zugriff erlauben
+   («App nicht überprüft» → «Erweitert» → «Zu … wechseln» → «Zulassen»).
+   Das Skript legt die Tabelle «Hochzeit Anmeldung» mit zwei Testgästen in Google Drive an;
+   der Link steht im Ausführungsprotokoll.
 3. **Bereitstellen → Neue Bereitstellung → Web-App**, «Ausführen als: Ich», «Zugriff: Jeder».
-4. Die Web-App-Adresse in `config.js` eintragen.
-5. Im Blatt «Einstellungen» die Website-Adresse eintragen, dann **Hochzeit → Links erstellen**.
+   Die Web-App-Adresse in `config.js` eintragen.
+4. In der Tabelle im Blatt «Einstellungen» die Website-Adresse eintragen, dann im Skript die Funktion
+   **makeLinks** ausführen.

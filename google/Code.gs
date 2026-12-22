@@ -1,15 +1,23 @@
 /**
  * Hochzeit Emeline & Moritz – Anmeldung
  *
- * Dieses Skript gehört in die Google-Tabelle der Hochzeit (Erweiterungen → Apps Script).
- * Es macht drei Dinge:
+ * Einrichten, am einfachsten so:
+ *   1. script.google.com → Neues Projekt → diesen Text einfügen → speichern.
+ *   2. Oben die Funktion «setup» wählen → Ausführen → Zugriff erlauben.
+ *      Das Skript legt dann selbst die Tabelle «Hochzeit Anmeldung» in eurem Google Drive an.
+ *      Den Link zur Tabelle zeigt das Ausführungsprotokoll unten an.
+ *   3. Bereitstellen → Neue Bereitstellung → Web-App, «Ausführen als: Ich», «Zugriff: Jeder».
+ * (Es funktioniert auch, wenn das Skript über Erweiterungen → Apps Script an eine Tabelle gebunden ist.)
+ *
+ * Das Skript macht drei Dinge:
  *   1. Es liefert der Einladungsseite die Angaben zu genau einem Gast (über dessen Link).
  *   2. Es speichert jede Antwort im Blatt «Antworten».
  *   3. Es schickt eine Anmeldebestätigung per E-Mail, vom Konto, dem diese Tabelle gehört.
  *
- * Menü «Hochzeit» in der Tabelle:
- *   – Einrichten (einmalig): legt die Blätter an, mit zwei Testgästen.
- *   – Links erstellen: gibt jeder Einladung einen persönlichen Link und einen WhatsApp-Link.
+ * Funktionen zum Ausführen (im Skript-Editor oben auswählen → Ausführen,
+ * oder in der gebundenen Tabelle im Menü «Hochzeit»):
+ *   – setup: legt Tabelle und Blätter an, mit zwei Testgästen (einmalig).
+ *   – makeLinks: gibt jeder Einladung einen persönlichen Link und einen WhatsApp-Link.
  */
 
 const SHEET_GUESTS = 'Gäste';
@@ -30,18 +38,45 @@ const SETTINGS = [
   ['WhatsApp Kréol', 'Bonzour {name}! Nou mari anou lo 2 oktob 2027 La Rényon. Vala out linvitasion: {link}', ''],
 ];
 
+/* ---------------------------------------------------------------- spreadsheet & messages */
+
+/** The wedding spreadsheet: the one this script is bound to, or the one setup() created. */
+function book() {
+  const active = SpreadsheetApp.getActive();
+  if (active) return active;
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  throw new Error('Es gibt noch keine Tabelle. Bitte zuerst die Funktion «setup» ausführen.');
+}
+
+/** Show a message in the spreadsheet if possible, otherwise in the execution log. */
+function notify(msg) {
+  console.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (err) { /* run from the editor: the log shows it */ }
+}
+
 /* ---------------------------------------------------------------- menu & setup */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Hochzeit')
-    .addItem('Links erstellen', 'makeLinks')
-    .addSeparator()
-    .addItem('Einrichten (einmalig)', 'setup')
-    .addToUi();
+  try {
+    SpreadsheetApp.getUi().createMenu('Hochzeit')
+      .addItem('Links erstellen', 'makeLinks')
+      .addSeparator()
+      .addItem('Einrichten (einmalig)', 'setup')
+      .addToUi();
+  } catch (err) { /* not opened from a spreadsheet */ }
 }
 
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  let ss = SpreadsheetApp.getActive();
+  let created = false;
+  if (!ss) {
+    const props = PropertiesService.getScriptProperties();
+    const id = props.getProperty('SHEET_ID');
+    if (id) ss = SpreadsheetApp.openById(id);
+    else { ss = SpreadsheetApp.create('Hochzeit Anmeldung'); created = true; }
+    props.setProperty('SHEET_ID', ss.getId());
+  }
   let g = ss.getSheetByName(SHEET_GUESTS);
   if (!g) {
     g = ss.insertSheet(SHEET_GUESTS);
@@ -73,7 +108,12 @@ function setup() {
     s.setColumnWidth(3, 360);
     s.getRange(2, 2, SETTINGS.length, 1).setWrap(true);
   }
-  SpreadsheetApp.getUi().alert('Fertig. Tragt im Blatt «Einstellungen» die Website-Adresse ein und wählt dann Hochzeit → Links erstellen.');
+  if (created) {
+    // a fresh spreadsheet starts with one empty sheet; remove it
+    ss.getSheets().forEach(x => { if (![SHEET_GUESTS, SHEET_ANSWERS, SHEET_SETTINGS].includes(x.getName()) && x.getLastRow() === 0) ss.deleteSheet(x); });
+  }
+  notify('Fertig. Die Tabelle «' + ss.getName() + '» ist bereit: ' + ss.getUrl()
+    + ' Tragt dort im Blatt «Einstellungen» die Website-Adresse ein und führt dann «makeLinks» aus.');
 }
 
 /* ---------------------------------------------------------------- links */
@@ -81,10 +121,10 @@ function setup() {
 function makeLinks() {
   const base = setting('Website-Adresse');
   if (!base) {
-    SpreadsheetApp.getUi().alert('Bitte zuerst im Blatt «Einstellungen» die Website-Adresse eintragen.');
+    notify('Bitte zuerst im Blatt «Einstellungen» die Website-Adresse eintragen.');
     return;
   }
-  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_GUESTS);
+  const sheet = book().getSheetByName(SHEET_GUESTS);
   const rows = sheet.getDataRange().getValues();
   const head = rows[0];
   const col = name => head.indexOf(name);
@@ -105,7 +145,7 @@ function makeLinks() {
     sheet.getRange(r + 1, col('WhatsApp') + 1).setValue(wa);
     made++;
   }
-  SpreadsheetApp.getUi().alert(made + ' Links erstellt. Ein Klick auf den WhatsApp-Link öffnet WhatsApp mit der fertigen Nachricht.');
+  notify(made + ' Links erstellt. Ein Klick auf den WhatsApp-Link öffnet WhatsApp mit der fertigen Nachricht.');
 }
 
 function newToken() {
@@ -155,7 +195,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_ANSWERS);
+    const sheet = book().getSheetByName(SHEET_ANSWERS);
     const age = a => (a === '0' ? '<1' : a);
     sheet.appendRow([
       new Date(), g.token, g.name, { de: 'DE', fr: 'FR', rc: 'Kréol' }[answer.lang],
@@ -185,14 +225,14 @@ function json(obj) {
 /* ---------------------------------------------------------------- data */
 
 function setting(name) {
-  const s = SpreadsheetApp.getActive().getSheetByName(SHEET_SETTINGS);
+  const s = book().getSheetByName(SHEET_SETTINGS);
   if (!s) return '';
   const row = s.getDataRange().getValues().find(r => r[0] === name);
   return row ? String(row[1]).trim() : '';
 }
 
 function readGuests() {
-  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_GUESTS);
+  const sheet = book().getSheetByName(SHEET_GUESTS);
   const rows = sheet.getDataRange().getValues();
   const head = rows[0];
   return rows.slice(1).filter(r => String(r[head.indexOf('Einladung')]).trim()).map(r => guestFromRow(r, head));
@@ -232,7 +272,7 @@ function publicGuest(g, all) {
 }
 
 function lastAnswer(token) {
-  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_ANSWERS);
+  const sheet = book().getSheetByName(SHEET_ANSWERS);
   const rows = sheet.getDataRange().getValues();
   for (let r = rows.length - 1; r >= 1; r--) {
     if (rows[r][1] === token) {
