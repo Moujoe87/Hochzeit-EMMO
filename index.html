@@ -1557,6 +1557,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
      Mit rogaton: false liesse sich das für einzelne Gäste abschalten.
      salutation: persönliche Anrede über dem Einladungstext (Spalte «Persönliche Anrede»).
      companions: 'partner' | 'family' | 'both' = Partner/in und/oder Familie mit eingeladen, Namen noch offen.
+     Ohne companions, aber mit mehr Plätzen als Personen: indirekter Hinweis, dass eine Begleitung willkommen ist.
      familyRoom: true = Familie mit Baby oder kleinem Kind; sie bekommt ein Zimmer mit Kinderbett
      in der Hochzeitsunterkunft offeriert.
      groups: Kreise, in denen sich die Gäste kennen. Sie legen nur im Hintergrund fest, wer wen sieht;
@@ -1583,7 +1584,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: s => `Wir würden uns riesig freuen, wenn du dabei bist. Für dich haben wir ${s} reserviert.`,
       },
       seats: n => n === 1 ? 'einen Platz' : `${n} Plätze`,
-      plusOne: { pl: 'Ihr dürft gerne eine Begleitung mitbringen.', sg: 'Du darfst gerne eine Begleitung mitbringen.' },
+      plusOne: { pl: 'Wenn ihr mögt, bringt gerne eine Begleitung mit.', sg: 'Wenn du magst, bring gerne eine Begleitung mit.' },
       companionsPartner: { pl: 'Eure Partnerinnen und Partner sind natürlich auch herzlich eingeladen.', sg: 'Deine Partnerin oder dein Partner ist natürlich auch herzlich eingeladen.' },
       companionsFamily: { pl: 'Eure Familie ist natürlich auch herzlich eingeladen.', sg: 'Deine Familie ist natürlich auch herzlich eingeladen.' },
       companionsBoth: { pl: 'Eure Partnerinnen und Partner und eure Familie sind natürlich auch herzlich eingeladen.', sg: 'Deine Partnerin oder dein Partner und deine Familie sind natürlich auch herzlich eingeladen.' },
@@ -1738,7 +1739,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: s => `Ce serait une joie de t’avoir parmi nous. Nous t’avons réservé ${s}.`,
       },
       seats: n => n === 1 ? 'une place' : `${n} places`,
-      plusOne: { pl: 'Vous pouvez venir avec la personne de votre choix.', sg: 'Tu peux venir avec la personne de ton choix.' },
+      plusOne: { pl: 'Si vous le souhaitez, vous pouvez venir avec la personne de votre choix.', sg: 'Si tu le souhaites, tu peux venir avec la personne de ton choix.' },
       companionsPartner: { pl: 'Nous invitons bien sûr aussi votre partenaire.', sg: 'Nous invitons bien sûr aussi ton ou ta partenaire.' },
       companionsFamily: { pl: 'Nous invitons bien sûr aussi votre famille.', sg: 'Nous invitons bien sûr aussi ta famille.' },
       companionsBoth: { pl: 'Nous invitons bien sûr aussi votre partenaire et votre famille.', sg: 'Nous invitons bien sûr aussi ton ou ta partenaire et ta famille.' },
@@ -1859,7 +1860,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: s => `Nou lé kontan fé la fèt ansanm avèk ou. Nou la gard ${s} pou ou.`,
       },
       seats: n => n === 1 ? 'in plas' : `${n} plas`,
-      plusOne: { pl: 'Zot pé amenn in moun an plis.', sg: 'Ou pé amenn in moun avèk ou.' },
+      plusOne: { pl: 'Si zot i vé, zot pé amenn in moun an plis.', sg: 'Si ou vé, ou pé amenn in moun avèk ou.' },
       companionsPartner: { pl: 'Nou invit osi zot konpanyon.', sg: 'Nou invit osi out konpanyon oubien out konpanyèz.' },
       companionsFamily: { pl: 'Nou invit osi zot famiy.', sg: 'Nou invit osi out famiy.' },
       companionsBoth: { pl: 'Nou invit osi zot konpanyon ek zot famiy.', sg: 'Nou invit osi out konpanyon oubien out konpanyèz ek out famiy.' },
