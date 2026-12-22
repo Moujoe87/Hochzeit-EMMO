@@ -38,34 +38,7 @@ const SETTINGS = [
   ['WhatsApp Kréol', 'Bonzour {name}! Nou mari anou lo 2 oktob 2027 La Rényon. Vala out linvitasion: {link}', ''],
 ];
 
-/* ---------------------------------------------------------------- spreadsheet & messages */
-
-/** The wedding spreadsheet: the one this script is bound to, or the one setup() created. */
-function book() {
-  const active = SpreadsheetApp.getActive();
-  if (active) return active;
-  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
-  throw new Error('Es gibt noch keine Tabelle. Bitte zuerst die Funktion «setup» ausführen.');
-}
-
-/** Show a message in the spreadsheet if possible, otherwise in the execution log. */
-function notify(msg) {
-  console.log(msg);
-  try { SpreadsheetApp.getUi().alert(msg); } catch (err) { /* run from the editor: the log shows it */ }
-}
-
 /* ---------------------------------------------------------------- menu & setup */
-
-function onOpen() {
-  try {
-    SpreadsheetApp.getUi().createMenu('Hochzeit')
-      .addItem('Links erstellen', 'makeLinks')
-      .addSeparator()
-      .addItem('Einrichten (einmalig)', 'setup')
-      .addToUi();
-  } catch (err) { /* not opened from a spreadsheet */ }
-}
 
 function setup() {
   let ss = SpreadsheetApp.getActive();
@@ -112,19 +85,47 @@ function setup() {
     // a fresh spreadsheet starts with one empty sheet; remove it
     ss.getSheets().forEach(x => { if (![SHEET_GUESTS, SHEET_ANSWERS, SHEET_SETTINGS].includes(x.getName()) && x.getLastRow() === 0) ss.deleteSheet(x); });
   }
-  notify('Fertig. Die Tabelle «' + ss.getName() + '» ist bereit: ' + ss.getUrl()
+  notify_('Fertig. Die Tabelle «' + ss.getName() + '» ist bereit: ' + ss.getUrl()
     + ' Tragt dort im Blatt «Einstellungen» die Website-Adresse ein und führt dann «makeLinks» aus.');
+}
+
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi().createMenu('Hochzeit')
+      .addItem('Links erstellen', 'makeLinks')
+      .addSeparator()
+      .addItem('Einrichten (einmalig)', 'setup')
+      .addToUi();
+  } catch (err) { /* not opened from a spreadsheet */ }
+}
+
+/* ---------------------------------------------------------------- spreadsheet & messages */
+
+/** The wedding spreadsheet: the one this script is bound to, or the one setup() created. */
+function book_() {
+  const active = SpreadsheetApp.getActive();
+  if (active) return active;
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  setup();
+  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+}
+
+/** Show a message in the spreadsheet if possible, otherwise in the execution log. */
+function notify_(msg) {
+  console.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (err) { /* run from the editor: the log shows it */ }
 }
 
 /* ---------------------------------------------------------------- links */
 
 function makeLinks() {
-  const base = setting('Website-Adresse');
+  const base = setting_('Website-Adresse');
   if (!base) {
-    notify('Bitte zuerst im Blatt «Einstellungen» die Website-Adresse eintragen.');
+    notify_('Bitte zuerst im Blatt «Einstellungen» die Website-Adresse eintragen.');
     return;
   }
-  const sheet = book().getSheetByName(SHEET_GUESTS);
+  const sheet = book_().getSheetByName(SHEET_GUESTS);
   const rows = sheet.getDataRange().getValues();
   const head = rows[0];
   const col = name => head.indexOf(name);
@@ -133,22 +134,22 @@ function makeLinks() {
     const row = rows[r];
     if (!String(row[col('Einladung')]).trim()) continue;
     let token = String(row[col('Token')]).trim();
-    if (!token) { token = newToken(); sheet.getRange(r + 1, col('Token') + 1).setValue(token); }
+    if (!token) { token = newToken_(); sheet.getRange(r + 1, col('Token') + 1).setValue(token); }
     const link = base.replace(/\/?$/, '/') + '?t=' + token;
-    const g = guestFromRow(row, head);
+    const g = guestFromRow_(row, head);
     const key = g.lang === 'de' ? (g.plural ? 'WhatsApp DE ihr' : 'WhatsApp DE du')
       : g.lang === 'fr' ? (g.plural ? 'WhatsApp FR vous' : 'WhatsApp FR tu') : 'WhatsApp Kréol';
-    const text = setting(key).replace('{name}', g.name).replace('{link}', link);
+    const text = setting_(key).replace('{name}', g.name).replace('{link}', link);
     const phone = String(row[col('Telefon (für WhatsApp)')]).replace(/[^\d]/g, '').replace(/^00/, '');
     const wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
     sheet.getRange(r + 1, col('Link') + 1).setValue(link);
     sheet.getRange(r + 1, col('WhatsApp') + 1).setValue(wa);
     made++;
   }
-  notify(made + ' Links erstellt. Ein Klick auf den WhatsApp-Link öffnet WhatsApp mit der fertigen Nachricht.');
+  notify_(made + ' Links erstellt. Ein Klick auf den WhatsApp-Link öffnet WhatsApp mit der fertigen Nachricht.');
 }
 
-function newToken() {
+function newToken_() {
   const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
   let t = '';
   for (let i = 0; i < 10; i++) t += abc.charAt(Math.floor(Math.random() * abc.length));
@@ -160,18 +161,18 @@ function newToken() {
 /** GET ?t=TOKEN → the data for exactly this invitation (and its last answer). */
 function doGet(e) {
   const token = String((e && e.parameter && e.parameter.t) || '').trim();
-  const all = readGuests();
+  const all = readGuests_();
   const g = all.find(x => x.token && x.token === token);
-  if (!g) return json({ ok: false, error: 'unknown' });
-  return json({ ok: true, guest: publicGuest(g, all), answer: lastAnswer(token) });
+  if (!g) return json_({ ok: false, error: 'unknown' });
+  return json_({ ok: true, guest: publicGuest_(g, all), answer: lastAnswer_(token) });
 }
 
 /** POST {t, attend, adults, kids, reg, regCount, room, email, notes, lang} → save, confirm by e-mail. */
 function doPost(e) {
   let data;
-  try { data = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, error: 'bad-request' }); }
-  const g = readGuests().find(x => x.token && x.token === String(data.t || '').trim());
-  if (!g) return json({ ok: false, error: 'unknown' });
+  try { data = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad-request' }); }
+  const g = readGuests_().find(x => x.token && x.token === String(data.t || '').trim());
+  if (!g) return json_({ ok: false, error: 'unknown' });
 
   const yes = data.attend === 'yes';
   const clean = s => String(s == null ? '' : s).slice(0, 2000);
@@ -190,12 +191,12 @@ function doPost(e) {
     notes: clean(data.notes).trim(),
   };
 
-  if (yes && !answer.address) return json({ ok: false, error: 'address' });
+  if (yes && !answer.address) return json_({ ok: false, error: 'address' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sheet = book().getSheetByName(SHEET_ANSWERS);
+    const sheet = book_().getSheetByName(SHEET_ANSWERS);
     const age = a => (a === '0' ? '<1' : a);
     sheet.appendRow([
       new Date(), g.token, g.name, { de: 'DE', fr: 'FR', rc: 'Kréol' }[answer.lang],
@@ -213,32 +214,32 @@ function doPost(e) {
 
   let mailed = false;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(answer.email)) {
-    try { sendConfirmation(g, answer); mailed = true; } catch (err) { console.error(err); }
+    try { sendConfirmation_(g, answer); mailed = true; } catch (err) { console.error(err); }
   }
-  return json({ ok: true, mailed: mailed });
+  return json_({ ok: true, mailed: mailed });
 }
 
-function json(obj) {
+function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /* ---------------------------------------------------------------- data */
 
-function setting(name) {
-  const s = book().getSheetByName(SHEET_SETTINGS);
+function setting_(name) {
+  const s = book_().getSheetByName(SHEET_SETTINGS);
   if (!s) return '';
   const row = s.getDataRange().getValues().find(r => r[0] === name);
   return row ? String(row[1]).trim() : '';
 }
 
-function readGuests() {
-  const sheet = book().getSheetByName(SHEET_GUESTS);
+function readGuests_() {
+  const sheet = book_().getSheetByName(SHEET_GUESTS);
   const rows = sheet.getDataRange().getValues();
   const head = rows[0];
-  return rows.slice(1).filter(r => String(r[head.indexOf('Einladung')]).trim()).map(r => guestFromRow(r, head));
+  return rows.slice(1).filter(r => String(r[head.indexOf('Einladung')]).trim()).map(r => guestFromRow_(r, head));
 }
 
-function guestFromRow(row, head) {
+function guestFromRow_(row, head) {
   const v = name => String(row[head.indexOf(name)] == null ? '' : row[head.indexOf(name)]).trim();
   const members = v('Personen').split(';').map(x => x.trim()).filter(Boolean).map(x => {
     const m = x.match(/^(.*?)\s*\((\d+)\)\s*$/);
@@ -261,7 +262,7 @@ function guestFromRow(row, head) {
 }
 
 /** What the page may see: this guest, plus names and home town of others in the same groups (Swiss guests only). */
-function publicGuest(g, all) {
+function publicGuest_(g, all) {
   const others = g.lang !== 'de' || !g.groups.length ? []
     : all.filter(o => o !== g && o.groups.some(x => g.groups.includes(x)))
       .map(o => ({ name: o.name, from: o.from, members: o.members.map(m => ({ n: m.n })) }));
@@ -271,8 +272,8 @@ function publicGuest(g, all) {
   };
 }
 
-function lastAnswer(token) {
-  const sheet = book().getSheetByName(SHEET_ANSWERS);
+function lastAnswer_(token) {
+  const sheet = book_().getSheetByName(SHEET_ANSWERS);
   const rows = sheet.getDataRange().getValues();
   for (let r = rows.length - 1; r >= 1; r--) {
     if (rows[r][1] === token) {
@@ -323,7 +324,7 @@ const MAIL = {
   },
 };
 
-function sendConfirmation(g, a) {
+function sendConfirmation_(g, a) {
   const L = MAIL[a.lang] || MAIL.de;
   const pick = v => (v && typeof v === 'object' && 'pl' in v ? (g.plural ? v.pl : v.sg) : v);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -340,9 +341,9 @@ function sendConfirmation(g, a) {
   if (a.phone) rows.push([L.phone, a.phone]);
   if (a.address) rows.push([L.address, a.address]);
   if (a.notes) rows.push([L.notes, a.notes]);
-  const base = setting('Website-Adresse');
+  const base = setting_('Website-Adresse');
   const link = base ? base.replace(/\/?$/, '/') + '?t=' + g.token : '';
-  const sender = setting('Absendername') || 'Emeline & Moritz';
+  const sender = setting_('Absendername') || 'Emeline & Moritz';
 
   const table = rows.length ? '<table style="border-collapse:collapse;margin:16px 0">' + rows.map(([k, v]) =>
     `<tr><td style="padding:6px 16px 6px 0;color:#51655E;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:#132A24">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('') + '</table>' : '';
