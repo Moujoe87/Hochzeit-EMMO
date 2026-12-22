@@ -293,6 +293,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   text-wrap: balance;
 }
 .lead { margin: 0; font-size: 1.125rem; max-width: 36em; }
+.salutation { margin: 2px 0 4px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(1.3rem, 4.6vw, 1.55rem); line-height: 1.25; color: var(--sel); }
 
 .card {
   background: var(--card);
@@ -699,10 +700,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 .tipbox h3 { margin: 0; font-weight: 600; font-size: 1.0625rem; line-height: 1.35; align-self: center; }
 .tipbox p { margin: 0; }
 .card .offer { margin-top: 18px; }
-.people { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.people li { display: grid; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--tint); }
-.people strong { font-weight: 600; }
-.people span { color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.45; }
+.invitees { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.invitees li { padding: 8px 16px; border-radius: 999px; background: var(--tint); font-weight: 500; line-height: 1.3; }
 .kids .info-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 .offer .badge { color: var(--accent-strong); }
 @media (min-width: 40rem) { .links { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
@@ -1022,6 +1021,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     <section class="greeting" aria-labelledby="guest-name">
       <p class="kicker" id="t-invite-for">Persönliche Einladung für</p>
       <h2 class="guest-name" id="guest-name"></h2>
+      <p class="salutation" id="t-salutation" hidden></p>
       <p class="lead" id="t-invite">Am Samstag, dem 2. Oktober 2027, feiern wir unser Hochzeitsfest. Wir würden uns riesig freuen, wenn ihr dabei seid.</p>
     </section>
 
@@ -1555,6 +1555,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
   /* Beispiel-Gäste. In der echten Version kommt diese Liste aus eurer Gästeliste.
      Alle Gäste sind auch zum Rogaton am Sonntag eingeladen.
      Mit rogaton: false liesse sich das für einzelne Gäste abschalten.
+     salutation: persönliche Anrede über dem Einladungstext (Spalte «Persönliche Anrede»).
+     companions: 'partner' | 'family' | 'both' = Partner/in und/oder Familie mit eingeladen, Namen noch offen.
      familyRoom: true = Familie mit Baby oder kleinem Kind; sie bekommt ein Zimmer mit Kinderbett
      in der Hochzeitsunterkunft offeriert.
      groups: Kreise, in denen sich die Gäste kennen. Sie legen nur im Hintergrund fest, wer wen sieht;
@@ -1582,6 +1584,9 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       },
       seats: n => n === 1 ? 'einen Platz' : `${n} Plätze`,
       plusOne: { pl: 'Ihr dürft gerne eine Begleitung mitbringen.', sg: 'Du darfst gerne eine Begleitung mitbringen.' },
+      companionsPartner: { pl: 'Eure Partnerinnen und Partner sind natürlich auch herzlich eingeladen.', sg: 'Deine Partnerin oder dein Partner ist natürlich auch herzlich eingeladen.' },
+      companionsFamily: { pl: 'Eure Familie ist natürlich auch herzlich eingeladen.', sg: 'Deine Familie ist natürlich auch herzlich eingeladen.' },
+      companionsBoth: { pl: 'Eure Partnerinnen und Partner und eure Familie sind natürlich auch herzlich eingeladen.', sg: 'Deine Partnerin oder dein Partner und deine Familie sind natürlich auch herzlich eingeladen.' },
       rsvpTitle: 'Anmeldung',
       deadline: {
         pl: 'Bitte antwortet bis zum 30. März 2027, damit wir gut planen können. Braucht ihr mehr Bedenkzeit, verlängern wir eure Reservation nach Absprache gerne.',
@@ -1627,6 +1632,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: 'Diese Gäste kennst du bestimmt. Vielleicht wollt ihr zusammen anreisen oder euch eine Unterkunft teilen.',
       },
       and: 'und',
+      andFamily: 'und Familie',
       kidsTitle: 'Für die Kinder',
       kidsLead: { pl: 'Damit ihr das Fest geniessen könnt, ist für eure Kinder gesorgt.', sg: 'Damit du das Fest geniessen kannst, ist für deine Kinder gesorgt.' },
       kidsItems: [
@@ -1733,6 +1739,9 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       },
       seats: n => n === 1 ? 'une place' : `${n} places`,
       plusOne: { pl: 'Vous pouvez venir avec la personne de votre choix.', sg: 'Tu peux venir avec la personne de ton choix.' },
+      companionsPartner: { pl: 'Nous invitons bien sûr aussi votre partenaire.', sg: 'Nous invitons bien sûr aussi ton ou ta partenaire.' },
+      companionsFamily: { pl: 'Nous invitons bien sûr aussi votre famille.', sg: 'Nous invitons bien sûr aussi ta famille.' },
+      companionsBoth: { pl: 'Nous invitons bien sûr aussi votre partenaire et votre famille.', sg: 'Nous invitons bien sûr aussi ton ou ta partenaire et ta famille.' },
       rsvpTitle: { pl: 'Votre réponse', sg: 'Ta réponse' },
       deadline: {
         pl: 'Merci de répondre au plus tard le 30 mars 2027, pour nous aider dans l’organisation. Si vous avez besoin de plus de temps pour réfléchir, nous pouvons prolonger votre réservation, il suffit de nous en parler.',
@@ -1778,6 +1787,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: `Tu connais sûrement ces invités. Pourquoi ne pas vous organiser ensemble pour venir${NB}?`,
       },
       and: 'et',
+      andFamily: 'et sa famille',
       kidsTitle: 'Pour les enfants',
       kidsLead: { pl: 'Pour que vous puissiez profiter de la fête, tout est prévu pour vos enfants.', sg: 'Pour que tu puisses profiter de la fête, tout est prévu pour tes enfants.' },
       kidsItems: [
@@ -1850,6 +1860,9 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       },
       seats: n => n === 1 ? 'in plas' : `${n} plas`,
       plusOne: { pl: 'Zot pé amenn in moun an plis.', sg: 'Ou pé amenn in moun avèk ou.' },
+      companionsPartner: { pl: 'Nou invit osi zot konpanyon.', sg: 'Nou invit osi out konpanyon oubien out konpanyèz.' },
+      companionsFamily: { pl: 'Nou invit osi zot famiy.', sg: 'Nou invit osi out famiy.' },
+      companionsBoth: { pl: 'Nou invit osi zot konpanyon ek zot famiy.', sg: 'Nou invit osi out konpanyon oubien out konpanyèz ek out famiy.' },
       rsvpTitle: { pl: 'Zot répons', sg: 'Out répons' },
       deadline: {
         pl: 'Répon ziska lo 30 mars 2027 siouplé, pou nou organiz byin. Si zot la besoin plis lo tan, di anou, nou gard zot plas pli lontan.',
@@ -1895,6 +1908,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: 'Ou i koné sirman bann moun-la. Zot i pé arranz azot ansanm pou vini.',
       },
       and: 'ek',
+      andFamily: 'ek son famiy',
       kidsTitle: 'Pou bann marmay',
       kidsLead: { pl: 'Pou ké zot i profit la fèt, nou la tout prévi pou zot marmay.', sg: 'Pou ké ou i profit la fèt, nou la tout prévi pou out marmay.' },
       kidsItems: [
@@ -2014,9 +2028,15 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 
     setText('#t-invite-for', t('inviteFor'));
     setText('#guest-name', g.name);
+    const sal = $('#t-salutation');
+    sal.textContent = g.salutation || '';
+    sal.hidden = !g.salutation;
     /* Saturday wedding party for everyone, the Sunday Rogaton only for guests invited to it */
     const lead = [t(g.rogaton ? 'planBoth' : 'planSat'), t('invite', t('seats', g.seats))];
-    if (g.seats > g.members.length) lead.push(t('plusOne'));
+    /* partner and/or family invited without knowing their names; otherwise a general plus-one note */
+    const comp = { partner: 'companionsPartner', family: 'companionsFamily', both: 'companionsBoth' }[g.companions];
+    if (comp) lead.push(t(comp));
+    else if (g.seats > g.members.length) lead.push(t('plusOne'));
     setText('#t-invite', lead.join(' '));
     $('#room-offer').hidden = !g.familyRoom;
     setText('#t-room-title', t('roomTitle'));
@@ -2315,7 +2335,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 
   /* who else is invited: only for guests from Switzerland (German invitation) who belong to a group.
      One combined list of the other guests from all their groups, each guest once, without group names,
-     so that nobody is labelled as part of a particular circle. Names and home town only. */
+     so that nobody is labelled as part of a particular circle. Only the first known name per invitation,
+     with «und Familie» when more people come along. */
   function renderCircles() {
     const g = state.guest;
     const mine = g.lang === 'de' ? g.groups || [] : [];
@@ -2325,14 +2346,12 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     if (!others.length) return;
     setText('#t-circles-title', t('circlesTitle'));
     setText('#t-circles-lead', t('circlesLead'));
-    const ul = h('ul', 'people');
+    /* only the first known name of each invitation: no household name, no home town */
+    const ul = h('ul', 'invitees');
     others.forEach(o => {
-      const firstNames = o.members.map(m => m.n.split(' ')[0]);
-      const who = o.members.length === 1 ? o.members[0].n
-        : `${firstNames.slice(0, -1).join(', ')} ${t('and')} ${firstNames[firstNames.length - 1]}`;
-      const li = h('li');
-      li.append(h('strong', null, o.name), h('span', null, o.from ? `${who} · ${o.from}` : who));
-      ul.append(li);
+      const name = LIVE ? o.name : o.members[0].n;
+      const family = LIVE ? o.family : o.members.length > 1 || o.companions === 'family' || o.companions === 'both';
+      ul.append(h('li', null, family ? `${name} ${t('andFamily')}` : name));
     });
     $('#circle-list').replaceChildren(ul);
   }

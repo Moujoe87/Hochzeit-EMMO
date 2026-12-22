@@ -64,7 +64,11 @@ function setup() {
       SpreadsheetApp.newDataValidation().requireValueInList(lists[c], true).build()));
     g.setColumnWidths(1, GUEST_HEADERS.length, 150);
     g.setColumnWidth(3, 320);
+    const cols = ensureColumns_(g);
+    g.getRange(2, cols.salutation, 2, 1).setValues([['Liebe Testfamilie'], ['Lieber Testgast']]);
+    g.getRange(3, cols.companions).setValue('Partner/in');
   }
+  ensureColumns_(g);
   let a = ss.getSheetByName(SHEET_ANSWERS);
   if (!a) {
     a = ss.insertSheet(SHEET_ANSWERS);
@@ -119,6 +123,27 @@ function notify_(msg) {
 
 /* ---------------------------------------------------------------- links */
 
+const COMPANIONS = ['Partner/in', 'Familie', 'Partner/in und Familie'];
+
+/** Adds the columns that came later (personal salutation, who else is invited) if they are missing. */
+function ensureColumns_(sheet) {
+  const add = (name, after, width, list) => {
+    const head = sheet.getDataRange().getValues()[0];
+    if (head.indexOf(name) !== -1) return head.indexOf(name) + 1;
+    const pos = head.indexOf(after) + 1;
+    sheet.insertColumnAfter(pos);
+    sheet.getRange(1, pos + 1).setValue(name).setFontWeight('bold');
+    sheet.setColumnWidth(pos + 1, width);
+    if (list) sheet.getRange(2, pos + 1, 500, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(list, true).build());
+    return pos + 1;
+  };
+  return {
+    salutation: add('Persönliche Anrede', 'Einladung', 220),
+    companions: add('Mit eingeladen', 'Plätze', 170, COMPANIONS),
+  };
+}
+
 function makeLinks() {
   const base = setting_('Website-Adresse');
   if (!base) {
@@ -126,6 +151,7 @@ function makeLinks() {
     return;
   }
   const sheet = book_().getSheetByName(SHEET_GUESTS);
+  ensureColumns_(sheet);
   const rows = sheet.getDataRange().getValues();
   const head = rows[0];
   const col = name => head.indexOf(name);
@@ -250,6 +276,8 @@ function guestFromRow_(row, head) {
   return {
     token: v('Token'),
     name: v('Einladung'),
+    salutation: v('Persönliche Anrede'),
+    companions: ({ 'Partner/in': 'partner', 'Familie': 'family', 'Partner/in und Familie': 'both' })[v('Mit eingeladen')] || '',
     lang: lang,
     plural: anrede ? !anrede.startsWith('du') : members.length !== 1,
     seats: Math.max(Number(v('Plätze')) || members.length || 1, members.length || 1),
@@ -261,13 +289,16 @@ function guestFromRow_(row, head) {
   };
 }
 
-/** What the page may see: this guest, plus names and home town of others in the same groups (Swiss guests only). */
+/** What the page may see: this guest, plus the first known name of others in the same groups (Swiss guests only). */
 function publicGuest_(g, all) {
   const others = g.lang !== 'de' || !g.groups.length ? []
     : all.filter(o => o !== g && o.groups.some(x => g.groups.includes(x)))
-      .map(o => ({ name: o.name, from: o.from, members: o.members.map(m => ({ n: m.n })) }));
+      .map(o => ({   // first known name only, plus «und Familie» on the page when more people come along
+        name: (o.members[0] && o.members[0].n) || o.name,
+        family: o.members.length > 1 || o.companions === 'family' || o.companions === 'both',
+      }));
   return {
-    id: g.token, name: g.name, lang: g.lang, plural: g.plural, seats: g.seats,
+    id: g.token, name: g.name, salutation: g.salutation, companions: g.companions, lang: g.lang, plural: g.plural, seats: g.seats,
     familyRoom: g.familyRoom, rogaton: g.rogaton, from: g.from, members: g.members, others: others,
   };
 }
@@ -344,20 +375,21 @@ function sendConfirmation_(g, a) {
   const base = setting_('Website-Adresse');
   const link = base ? base.replace(/\/?$/, '/') + '?t=' + g.token : '';
   const sender = setting_('Absendername') || 'Emeline & Moritz';
+  const greet = (g.salutation ? g.salutation.replace(/[\s,!:]+$/, '') : L.hello(g.name)) + ',';
 
   const table = rows.length ? '<table style="border-collapse:collapse;margin:16px 0">' + rows.map(([k, v]) =>
     `<tr><td style="padding:6px 16px 6px 0;color:#51655E;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:#132A24">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('') + '</table>' : '';
   const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#132A24;max-width:560px">
     <p style="font-family:Georgia,serif;font-size:26px;font-style:italic;color:#174F43;margin:0 0 4px">Emeline &amp; Moritz</p>
     <p style="margin:0 0 20px;color:#51655E;font-size:13px;letter-spacing:.12em;text-transform:uppercase">2.10.2027 · Saint-Paul · La Réunion</p>
-    <p>${esc(L.hello(g.name))},</p>
+    <p>${esc(greet)}</p>
     <p>${esc(pick(yes ? L.yes : L.no))}</p>
     ${table}
     ${yes && link ? `<p>${esc(pick(L.change))}<br><a href="${link}" style="color:#174F43">${link}</a></p>` : ''}
     ${yes ? `<p>${esc(pick(L.next))}</p>` : ''}
     <p>${esc(L.bye)}<br>${esc(sender)}</p>
   </div>`;
-  const text = [L.hello(g.name) + ',', '', pick(yes ? L.yes : L.no), '', ...rows.map(([k, v]) => `${k}: ${v}`),
+  const text = [greet, '', pick(yes ? L.yes : L.no), '', ...rows.map(([k, v]) => `${k}: ${v}`),
     '', yes && link ? pick(L.change) + '\n' + link + '\n' : '', yes ? pick(L.next) : '', '', L.bye, sender].join('\n');
 
   MailApp.sendEmail({ to: a.email, subject: yes ? L.subject : L.subjectNo, htmlBody: html, body: text, name: sender });
