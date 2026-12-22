@@ -243,7 +243,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* the view: Saint-Paul from the Hauts, out over the sea */
 .view { margin: 0; height: clamp(300px, 52vw, 660px); background: var(--photo-shade); overflow: hidden; }
-.view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% 58%; }
+.view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 72%; }
 
 /* photo bands: mountains behind the programme, the beach at the end */
 .band { position: relative; isolation: isolate; overflow: hidden; background: var(--photo-shade); color: var(--on-photo); }
@@ -263,7 +263,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   text-align: center;
   padding-block: 60px var(--win);
 }
-.foot-band .band-img { object-position: 68% 55%; }
+.foot-band .band-img { inset: auto 0 0 0; height: calc(var(--win) + 48px); object-position: 50% 45%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 80px); mask-image: linear-gradient(180deg, transparent 0, #000 80px); }
 .foot-band::before {
   background: linear-gradient(180deg, var(--scrim-ocean) 0, var(--scrim-ocean) calc(100% - var(--win) + 12px), var(--scrim-ocean-clear) calc(100% - var(--win) * 0.3));
 }
@@ -854,9 +855,8 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 .day .lyc-day { width: 56px; right: 10px; top: -28px; transform: rotate(10deg); }
 .whale-sea { filter: drop-shadow(0 2px 4px var(--bird-shadow)); }
 .view { position: relative; }
-.view .whale-sea { width: clamp(44px, 7vw, 96px); right: 9%; top: 31%; }
-.foot-band .whale-sea { width: clamp(46px, 7vw, 92px); left: 6%; bottom: 10%; }
-@media (max-width: 48rem) { .foot-band .whale-sea { display: none; } }
+.view .whale-sea { width: clamp(40px, 6vw, 84px); left: 7%; bottom: 21%; }
+.foot-band .whale-sea { width: clamp(30px, 5vw, 70px); left: 7%; bottom: calc((var(--win) + 48px) * 0.6); }
 .ill-inline { float: right; width: 76px; height: auto; margin: 4px 0 6px 14px; }
 .whale-ill { --whale: var(--whale-ink); }
 .str-end { width: 78px; height: auto; }
@@ -1005,7 +1005,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 </header>
 <div class="eave" aria-hidden="true"><div class="lambrequin"></div></div>
 <figure class="view">
-  <img id="view-img" src="img/saint-paul-hauts.webp" width="1868" height="952" alt="Blick von den Hauts de Saint-Paul über die Bucht aufs Meer" fetchpriority="high" decoding="async">
+  <img id="view-img" src="img/strand.webp" width="2000" height="1234" alt="Palmenstrand auf La Réunion" fetchpriority="high" decoding="async">
   <svg class="deco whale-sea" viewBox="0 0 120 80" aria-hidden="true"><use href="#whale" width="120" height="80"/></svg>
 </figure>
 
@@ -1522,7 +1522,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 </div>
 
 <footer class="band foot-band">
-  <img class="band-img" src="img/strand.webp" width="2000" height="1234" alt="" loading="lazy" decoding="async">
+  <img class="band-img" src="img/saint-paul-hauts.webp" width="1868" height="952" alt="" loading="lazy" decoding="async">
   <svg class="deco bird bird-c" viewBox="0 0 220 120" aria-hidden="true"><use href="#paille" width="220" height="120"/></svg>
   <svg class="deco whale-sea" viewBox="0 0 120 80" aria-hidden="true"><use href="#whale" width="120" height="80"/></svg>
   <div class="wrap foot-inner">
@@ -1559,7 +1559,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
   const T = {
     de: {
       eyebrow: 'Wir heiraten',
-      viewAlt: 'Blick von den Hauts de Saint-Paul über die Bucht aufs Meer',
+      viewAlt: 'Palmenstrand auf La Réunion',
       date: 'Samstag, 2. Oktober 2027',
       place: 'Saint-Paul · La Réunion',
       inviteFor: 'Persönliche Einladung für',
@@ -1710,7 +1710,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 
     fr: {
       eyebrow: 'Nous nous marions',
-      viewAlt: 'Saint-Paul, sa baie et l’océan, vus des Hauts',
+      viewAlt: 'Plage bordée de cocotiers à La Réunion',
       date: 'Samedi 2 octobre 2027',
       place: 'Saint-Paul · La Réunion',
       inviteFor: 'Invitation personnelle pour',
@@ -1827,7 +1827,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 
     rc: {
       eyebrow: 'Nou sa marié',
-      viewAlt: 'Sin-Pol ek lamèr, vi d’an o',
+      viewAlt: 'La plaz, La Rényon',
       date: 'Samdi 2 oktob 2027',
       place: 'Sin-Pol · La Rényon',
       inviteFor: 'Linvitasion pou',
