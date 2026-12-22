@@ -772,8 +772,16 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
 .pin.wed::after { border-top-color: var(--accent-strong); }
 .pin-left { transform: translate(-16px, calc(-100% - 7px)); }
 .pin-left::after { left: 16px; }
-.pin-air { left: 65.7%; top: 22.4%; }
-.pin-paul { left: 9.6%; top: 37.2%; }
+.pin-air { left: 66%; top: 25.5%; }
+.pin-paul { left: 9.5%; top: 39%; }
+/* places to stay on the beach: smaller, label beside a dot */
+.pin.stay { transform: translate(15px, -50%); gap: 5px; padding: 3px 9px 3px 6px; font-size: 0.75rem; box-shadow: 0 3px 10px var(--shadow); }
+.pin.stay svg { width: 14px; height: 14px; color: var(--sel); }
+.pin.stay::after { left: -6px; top: 50%; bottom: auto; margin: -6px 0 0; border: 6px solid transparent; border-right-color: var(--card); border-left: 0; }
+.pin.stay::before { content: ""; position: absolute; left: -15px; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 2px var(--sel); }
+.pin-gilles { left: 7.5%; top: 49.5%; }
+.pin-hermitage { left: 9%; top: 55.5%; }
+.pin-saline { left: 11%; top: 61.5%; }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px 28px; }
 .legend li { display: flex; align-items: center; gap: 12px; line-height: 1.4; }
 .lg { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); }
@@ -1000,7 +1008,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     <p class="eyebrow" id="t-eyebrow">Wir heiraten</p>
     <h1 class="couple">Emeline <span class="pair"><span class="amp">&amp;</span> Moritz</span></h1>
     <p class="date" id="t-date">Samstag, 2. Oktober 2027</p>
-    <p class="place" id="t-place">Saint-Paul · La Réunion</p>
+    <p class="place" id="t-place">Region Saint-Paul · La Réunion</p>
   </div>
 </header>
 <div class="eave" aria-hidden="true"><div class="lambrequin"></div></div>
@@ -1258,7 +1266,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         <li class="leg"><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg><span>Flug ca. 11 Std.</span></li>
         <li class="stop"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><strong>La Réunion</strong><span>Flughafen RUN bei Saint-Denis</span></li>
         <li class="leg"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>Mietauto 45–60 Min.</span></li>
-        <li class="stop"><span class="badge accent"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><strong>Saint-Paul</strong><span>Hochzeit am 2. Oktober</span></li>
+        <li class="stop"><span class="badge accent"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><strong>Region Saint-Paul</strong><span>Hochzeit am 2. Oktober</span></li>
       </ol>
       <div class="tipbox">
         <span class="badge"><svg class="i" aria-hidden="true"><use href="#i-train"/></svg></span>
@@ -1317,7 +1325,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
           <p>Ab Juli 2027 testen SBB, SNCF und SNCB einen direkten TGV von Basel über Strassburg zum Flughafen Paris-Charles-de-Gaulle (CDG) und weiter nach Brüssel. Er fährt freitags, samstags und sonntags je einmal hin und zurück.</p>
           <div class="train">
             <dl class="train-rows">
-              <div><dt>Basel → CDG</dt><dd>ab ca. 14:00, an ca. 17:30</dd></div>
+              <div><dt>Basel → CDG</dt><dd>ab ca. 14:00, an ca. 17:00 (Fahrplan folgt)</dd></div>
               <div><dt>CDG → Basel</dt><dd>ab ca. 8:30, an ca. 12:30</dd></div>
             </dl>
           </div>
@@ -1337,9 +1345,12 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       </div>
       <figure class="map-fig">
         <div class="map-pic">
-          <img src="img/karte.webp" width="1100" height="1337" alt="Illustrierte Karte von La Réunion mit Küstenstrasse, Stränden, Bergen und Sehenswürdigkeiten" loading="lazy" decoding="async">
+          <img src="img/karte.webp" width="1100" height="1308" alt="Illustrierte Karte von La Réunion mit Küstenstrasse, Stränden, Bergen und Sehenswürdigkeiten" loading="lazy" decoding="async">
           <span class="pin pin-air"><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg>Flughafen</span>
-          <span class="pin pin-left wed pin-paul"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Saint-Paul</span>
+          <span class="pin pin-left wed pin-paul"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Hochzeit · Region Saint-Paul</span>
+          <span class="pin stay pin-gilles"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg>Saint-Gilles</span>
+          <span class="pin stay pin-hermitage"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg>L’Hermitage</span>
+          <span class="pin stay pin-saline"><svg class="i" aria-hidden="true"><use href="#i-house"/></svg>La Saline</span>
         </div>
         <figcaption>
           <ul class="legend">
@@ -1529,7 +1540,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     <svg class="flower" aria-hidden="true"><use href="#frangipani"/></svg>
     <p class="signoff" lang="rcf">Nou atann azot!</p>
     <p class="signoff-tr" id="t-signoff-tr">Wir freuen uns auf euch.</p>
-    <p class="foot-meta" id="t-foot-meta">Emeline &amp; Moritz · 2.10.2027 · Saint-Paul, La Réunion</p>
+    <p class="foot-meta" id="t-foot-meta">Emeline &amp; Moritz · 2.10.2027 · Region Saint-Paul, La Réunion</p>
   </div>
 </footer>
 
@@ -1561,7 +1572,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
       eyebrow: 'Wir heiraten',
       viewAlt: 'Palmenstrand auf La Réunion',
       date: 'Samstag, 2. Oktober 2027',
-      place: 'Saint-Paul · La Réunion',
+      place: 'Region Saint-Paul · La Réunion',
       inviteFor: 'Persönliche Einladung für',
       planSat: 'Am Samstag, dem 2. Oktober 2027, feiern wir unser Hochzeitsfest.',
       planBoth: 'Am Samstag, dem 2. Oktober 2027, feiern wir unser Hochzeitsfest und anschliessend am Sonntag den Rogaton, ein gemütliches Zusammensein.',
@@ -1675,7 +1686,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
           'Ab Zürich, Basel oder Genf geht es meist über Paris. Von dort fliegen Air France, Air Austral, Corsair und French bee in rund 11 Stunden nach La Réunion.',
           { tip: true, text: 'Mit dem TGV nach Paris und von dort ab Orly oder CDG fliegen. Das ist die günstigste und beste Lösung.' },
           { tip: true, kids: true, text: 'Mit Kindern: Nehmt am besten einen Nachtflug. Das ist sehr praktisch, denn die Kinder bleiben in ihrem gewohnten Rhythmus und haben gute Chancen, während des Flugs zu schlafen.' },
-          { isNew: true, text: 'Ab Juli 2027 (Fr–So) direkter TGV Basel – Flughafen Paris-CDG: hin ca. 14:00–17:30, zurück ca. 8:30–12:30.' },
+          { isNew: true, text: 'Ab Juli 2027 (Fr–So) direkter TGV Basel – Flughafen Paris-CDG: hin ca. 14:00–17:00 (genauer Fahrplan folgt), zurück ca. 8:30–12:30.' },
           'Paris hat zwei Flughäfen (CDG und Orly).',
           'Alternativ geht es über Mauritius, von dort sind es 45 Minuten Flug. Die Flüge nach Mauritius sind jedoch sehr viel teurer.',
           'Rechnet mit 15 bis 18 Stunden Reisezeit und bucht früh.',
@@ -1705,14 +1716,14 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: 'Bei Fragen stehen wir dir jederzeit zur Verfügung, und bei der Reiseplanung helfen wir dir gerne. Schreib uns einfach auf WhatsApp oder per E-Mail.',
       },
       signoffTr: { pl: 'Wir freuen uns auf euch.', sg: 'Wir freuen uns auf dich.' },
-      footMeta: 'Emeline & Moritz · 2.10.2027 · Saint-Paul, La Réunion',
+      footMeta: 'Emeline & Moritz · 2.10.2027 · Region Saint-Paul, La Réunion',
     },
 
     fr: {
       eyebrow: 'Nous nous marions',
       viewAlt: 'Plage bordée de cocotiers à La Réunion',
       date: 'Samedi 2 octobre 2027',
-      place: 'Saint-Paul · La Réunion',
+      place: 'Région de Saint-Paul · La Réunion',
       inviteFor: 'Invitation personnelle pour',
       planSat: 'Le samedi 2 octobre 2027, nous fêtons notre mariage.',
       planBoth: 'Le samedi 2 octobre 2027, nous fêtons notre mariage, puis, le dimanche, le Rogaton, un moment convivial tous ensemble.',
@@ -1822,14 +1833,14 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: 'Pour toute question, nous restons à ta disposition à tout moment. Écris-nous sur WhatsApp ou par e-mail.',
       },
       signoffTr: { pl: `On vous attend${NB}!`, sg: `On t’attend${NB}!` },
-      footMeta: 'Emeline & Moritz · 02/10/2027 · Saint-Paul, La Réunion',
+      footMeta: 'Emeline & Moritz · 02/10/2027 · Région de Saint-Paul, La Réunion',
     },
 
     rc: {
       eyebrow: 'Nou sa marié',
       viewAlt: 'La plaz, La Rényon',
       date: 'Samdi 2 oktob 2027',
-      place: 'Sin-Pol · La Rényon',
+      place: 'Koté Sin-Pol · La Rényon',
       inviteFor: 'Linvitasion pou',
       planSat: 'Samdi 2 oktob 2027, nou fé la fèt nout mariaz.',
       planBoth: 'Samdi 2 oktob 2027, nou fé la fèt nout mariaz, é lo dimans apré, lo Rogaton pou in bon moman ansanm.',
@@ -1939,7 +1950,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
         sg: 'Si ou na in kestion, nou lé la tout tan. Ékri anou si WhatsApp oubien par e-mail.',
       },
       signoffTr: '',
-      footMeta: 'Emeline & Moritz · 02/10/2027 · Sin-Pol, La Rényon',
+      footMeta: 'Emeline & Moritz · 02/10/2027 · Koté Sin-Pol, La Rényon',
     },
   };
 
