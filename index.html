@@ -2012,9 +2012,10 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     Object.assign(state, {
       guest: g, lang: g.lang, attend: null,
       adults, children: Math.min(ch.length, g.seats - adults),
-      adultNames: Array.from({ length: g.seats }, (_, i) => ad[i] ? ad[i].n : ''),
-      childNames: Array.from({ length: g.seats }, (_, i) => ch[i] ? ch[i].n : ''),
-      childAges: Array.from({ length: g.seats }, (_, i) => ch[i] ? String(ch[i].age) : ''),
+      /* names are not filled in: guests type them themselves; only the number of rows follows the list */
+      adultNames: Array.from({ length: g.seats }, () => ''),
+      childNames: Array.from({ length: g.seats }, () => ''),
+      childAges: Array.from({ length: g.seats }, () => ''),
       reg: null, regCount: 0, room: null,
       email: '', phone: '', address: '', notes: '', declineNotes: '', declineEmail: '',
       errors: {}, submitted: null,
