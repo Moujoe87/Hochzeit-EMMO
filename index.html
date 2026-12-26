@@ -2351,7 +2351,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: ro
     const ul = h('ul', 'invitees');
     others.forEach(o => {
       const name = LIVE ? o.name : o.members[0].n;
-      const family = LIVE ? o.family : o.members.length > 1 || o.companions === 'family' || o.companions === 'both';
+      const family = LIVE ? o.family : o.members.some(m => m.age != null) || o.companions === 'family' || o.companions === 'both';
       ul.append(h('li', null, family ? `${name} ${t('andFamily')}` : name));
     });
     $('#circle-list').replaceChildren(ul);

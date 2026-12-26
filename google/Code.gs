@@ -299,9 +299,9 @@ function guestFromRow_(row, head) {
 function publicGuest_(g, all) {
   const others = g.lang !== 'de' || !g.groups.length ? []
     : all.filter(o => o !== g && o.groups.some(x => g.groups.includes(x)))
-      .map(o => ({   // first known name only, plus «und Familie» on the page when more people come along
+      .map(o => ({   // first known name only, plus «und Familie» on the page when children come along
         name: (o.members[0] && o.members[0].n) || o.name,
-        family: o.members.length > 1 || o.companions === 'family' || o.companions === 'both',
+        family: o.members.some(m => 'age' in m) || o.companions === 'family' || o.companions === 'both',   // children only, not couples
       }));
   return {
     id: g.token, name: g.name, salutation: g.salutation, companions: g.companions, lang: g.lang, plural: g.plural, seats: g.seats,
