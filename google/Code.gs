@@ -165,7 +165,12 @@ function makeLinks() {
     const g = guestFromRow_(row, head);
     const key = g.lang === 'de' ? (g.plural ? 'WhatsApp DE ihr' : 'WhatsApp DE du')
       : g.lang === 'fr' ? (g.plural ? 'WhatsApp FR vous' : 'WhatsApp FR tu') : 'WhatsApp Kréol';
-    const text = setting_(key).replace('{name}', g.name).replace('{link}', link);
+    let text = setting_(key);
+    if (g.salutation) {
+      // «Hallo {name}!» → «Liebe Familie Meier!»; or use {anrede} in the text yourself
+      text = text.replace(/^(Hallo|Hello|Bonjour|Coucou|Bonzour)\s+\{name\}/, '{anrede}');
+    }
+    text = text.replace('{anrede}', g.salutation || g.name).replace('{name}', g.name).replace('{link}', link);
     const phone = String(row[col('Telefon (für WhatsApp)')]).replace(/[^\d]/g, '').replace(/^00/, '');
     const wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
     sheet.getRange(r + 1, col('Link') + 1).setValue(link);
@@ -268,8 +273,9 @@ function readGuests_() {
 function guestFromRow_(row, head) {
   const v = name => String(row[head.indexOf(name)] == null ? '' : row[head.indexOf(name)]).trim();
   const members = v('Personen').split(';').map(x => x.trim()).filter(Boolean).map(x => {
-    const m = x.match(/^(.*?)\s*\((\d+)\)\s*$/);
-    return m ? { n: m[1], age: Number(m[2]) } : { n: x };
+    const m = x.match(/^(.*?)\s*\((\d+|kind|enfant|\?)\)\s*$/i);
+    if (!m) return { n: x };
+    return { n: m[1], age: /^\d+$/.test(m[2]) ? Number(m[2]) : '' };   // '' = child, age still to be chosen
   });
   const lang = /^fr/i.test(v('Sprache')) ? 'fr' : /^kr/i.test(v('Sprache')) ? 'rc' : 'de';
   const anrede = v('Anrede').toLowerCase();
